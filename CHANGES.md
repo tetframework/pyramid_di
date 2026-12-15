@@ -1,6 +1,14 @@
 Changes
 =======
 
+Unreleased
+==========
+
+* 2026-12-15 A request-scoped service could still be instantiated twice in one request with
+  pyramid_services 2.0+, which caches services per context object: `request.find_service(Service)`
+  in a view, where `request.context` is set, built a second instance next to the one `autowired()`
+  returns. Now every lookup of a request-scoped service gets the same instance, whatever the context.
+
 0.4.4
 =====
 

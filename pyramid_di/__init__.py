@@ -144,8 +144,15 @@ def register_di_service(
             )
 
     else:
-        # noinspection PyUnusedLocal
         def wrapped_factory(context, request):
+            # pyramid_services 2.x caches instances per context object, and
+            # find_service() looks up with request.context by default. Hand
+            # out the context-None instance, the one autowired() finds, so
+            # that there is one per request. A service registered for a
+            # specific context_iface can't be found with None, so leave it be.
+            if context is not None and context_iface is Interface:
+                return request.find_service(interface, None, name)
+
             return service_factory(request=request)
 
         config.register_service_factory(
