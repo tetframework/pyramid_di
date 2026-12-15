@@ -144,12 +144,14 @@ def register_di_service(
             )
 
     else:
-        if context_iface is not Interface:
+        # pyramid_services 2.x reads a None context as "no context", which
+        # autowired() finds
+        if context_iface is not Interface and context_iface is not None:
             warnings.warn(
                 "context_iface is deprecated for request-scoped services:"
-                f" {interface} registered for {context_iface} is created once"
-                " per context, not once per request, and autowired() can't"
-                " find it",
+                f" autowired() can't find {interface} registered for"
+                f" {context_iface}, and with pyramid_services 2.x it is created"
+                " once per context object, not once per request",
                 DeprecationWarning,
             )
 
