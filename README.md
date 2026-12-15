@@ -77,6 +77,7 @@ class MyViews:
 
 @view_config(route_name='some_view')
 def some_view(request):
+    # within a request, the same instance that autowired(AnotherService) gives
     service = request.find_service(AnotherService)
     service.another_method()  # 'foobar'
 ```
