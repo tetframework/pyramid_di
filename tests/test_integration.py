@@ -7,7 +7,7 @@ from pyramid.registry import Registry
 
 from pyramid_di import BaseService, RequestScopedBaseService, autowired, service, reify_attr, ApplicationScopedBaseService
 
-from zope.interface import Interface
+from zope.interface import Interface, implementer
 
 
 class IInterfacedService(Interface):
@@ -190,3 +190,34 @@ def test_request_scoped_service_found_before_context_is_the_same():
     assert isinstance(seen['context'], Root)
     assert seen['traversal'] is seen['find_service']
     assert seen['traversal'] is seen['autowired']
+
+
+class IRestrictedContext(Interface):
+    pass
+
+
+@implementer(IRestrictedContext)
+class RestrictedContext:
+    pass
+
+
+class ContextRestrictedService(RequestScopedBaseService):
+    pass
+
+
+def test_request_scoped_service_with_context_iface_is_deprecated():
+    with Configurator() as config:
+        config.include('pyramid_di')
+        with pytest.warns(DeprecationWarning, match='.*context_iface is deprecated.*'):
+            config.register_di_service(
+                ContextRestrictedService,
+                scope='request',
+                interface=ContextRestrictedService,
+                context_iface=IRestrictedContext,
+            )
+
+    context = RestrictedContext()
+    with config.make_wsgi_app().request_context({}) as request:
+        found = request.find_service(ContextRestrictedService, context)
+        assert isinstance(found, ContextRestrictedService)
+        assert request.find_service(ContextRestrictedService, context) is found

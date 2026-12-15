@@ -144,6 +144,15 @@ def register_di_service(
             )
 
     else:
+        if context_iface is not Interface:
+            warnings.warn(
+                "context_iface is deprecated for request-scoped services:"
+                f" {interface} registered for {context_iface} is created once"
+                " per context, not once per request, and autowired() can't"
+                " find it",
+                DeprecationWarning,
+            )
+
         def wrapped_factory(context, request):
             # pyramid_services 2.x caches instances per context object, and
             # find_service() looks up with request.context by default. Hand
